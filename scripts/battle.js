@@ -204,19 +204,135 @@ const THEMES = {
 
 // ------------------------------------------------------------- sprites
 
-function goblinSprite(P, scale = 2) {
-  return `<g transform="scale(${scale})">
-    <g fill="${P.enemy}">
-      <rect x="3" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/>
-      <rect x="4" y="2" width="3" height="1"/><rect x="3" y="3" width="5" height="1"/>
-      <rect x="2" y="4" width="7" height="1"/><rect x="2" y="5" width="7" height="1"/>
-      <rect x="1" y="6" width="9" height="1"/><rect x="1" y="7" width="9" height="1"/>
-    </g>
-    <rect x="0" y="8" width="11" height="1" fill="${P.enemyDark}"/>
-    <g fill="${P.enemyEye}">
-      <rect x="4" y="4" width="1" height="2"/><rect x="6" y="4" width="1" height="2"/>
-    </g>
-  </g>`;
+// The catalog of monster designs. MONSTER_ID below picks the one that
+// actually attacks; the others just sit here ready to be switched to.
+// Each monster is an 11x9 pixel grid drawn at scale 2, so it occupies
+// 22x18 on screen and drops in with no other change. Grid characters:
+//   B body   D dark base   E eye   L light accent   . transparent
+// `tint` is [body, dark, eye, light] for each theme; the death burst
+// reuses it, so a monster carries its own colors everywhere.
+const MONSTERS = [
+  {
+    // the original: same rust as the camp it marches out of
+    id: "goblin",
+    tint: {
+      light: ["#d85a30", "#993c1d", "#3c1508", "#f0a07e"],
+      dark: ["#e8683c", "#8f3a1c", "#1c0f08", "#f5b596"],
+    },
+    grid: [
+      "...B...B...",
+      "...B...B...",
+      "....BBB....",
+      "...BBBBB...",
+      "..BBEBEBB..",
+      "..BBEBEBB..",
+      ".BBBBBBBBB.",
+      ".BBBBBBBBB.",
+      "DDDDDDDDDDD",
+    ],
+  },
+  {
+    id: "slime",
+    tint: {
+      light: ["#1f9b8e", "#146b62", "#06302b", "#79d8cd"],
+      dark: ["#2fc0b0", "#17776c", "#082a26", "#8fe6dc"],
+    },
+    grid: [
+      "...........",
+      "....BBB....",
+      "..BBBBBBB..",
+      ".BBBBBBBBB.",
+      ".BBEBBBEBB.",
+      "BBBBBBBBBBB",
+      "BBBBBBBBBBB",
+      "BBBBBBBBBBB",
+      "DDDDDDDDDDD",
+    ],
+  },
+  {
+    id: "crawler",
+    tint: {
+      light: ["#bf8a1f", "#8a6113", "#2e1f04", "#edc868"],
+      dark: ["#e0a832", "#9c7119", "#231904", "#f5d98c"],
+    },
+    grid: [
+      "...........",
+      "...BBBBB...",
+      "..BBBBBBB..",
+      ".BBBBBBBBB.",
+      ".BEBBBBBEB.",
+      "BBBBBBBBBBB",
+      ".BBBBBBBBB.",
+      "D.D.D.D.D.D",
+      "D.D.D.D.D.D",
+    ],
+  },
+  {
+    id: "ghost",
+    tint: {
+      light: ["#7d90b5", "#54648a", "#1b2234", "#c3cfe6"],
+      dark: ["#aec2e8", "#6d80a8", "#131a28", "#dbe6fa"],
+    },
+    grid: [
+      "....BBB....",
+      "..BBBBBBB..",
+      ".BBBBBBBBB.",
+      ".BBEBBBEBB.",
+      ".BBBBBBBBB.",
+      ".BBBBBBBBB.",
+      ".BBBBBBBBB.",
+      ".DD.DDD.DD.",
+      ".D...D...D.",
+    ],
+  },
+  {
+    id: "crab",
+    tint: {
+      light: ["#7a4bc4", "#53318a", "#200c3d", "#b394e8"],
+      dark: ["#a173e8", "#5e3a9c", "#150a26", "#cdb4f7"],
+    },
+    grid: [
+      "...........",
+      "B.B.....B.B",
+      "BBB.....BBB",
+      ".B.......B.",
+      "..BBBBBBB..",
+      ".BBEBBBEBB.",
+      "BBBBBBBBBBB",
+      ".BBBBBBBBB.",
+      "D.D.....D.D",
+    ],
+  },
+];
+
+// Pick the one that attacks. Every wave is this monster; the rest of
+// MONSTERS is just a catalog of designs to switch between.
+const MONSTER_ID = "goblin";
+
+const MONSTER = MONSTERS.find((m) => m.id === MONSTER_ID);
+if (!MONSTER) {
+  throw new Error(
+    `MONSTER_ID "${MONSTER_ID}" is not in MONSTERS (have: ${MONSTERS.map((m) => m.id).join(", ")})`
+  );
+}
+
+// Grid -> rects, merging horizontal runs of one color into a single rect.
+function monsterSprite(mon, theme, scale = 2) {
+  const [body, base, eye, lite] = mon.tint[theme];
+  const fillOf = { B: body, D: base, E: eye, L: lite };
+  let out = `<g transform="scale(${scale})" shape-rendering="crispEdges">`;
+  mon.grid.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      if (ch === ".") { x++; continue; }
+      let w = 1;
+      while (x + w < row.length && row[x + w] === ch) w++;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${fillOf[ch]}"/>`;
+      x += w;
+    }
+  });
+  return out + `</g>`;
 }
 
 // Stepped pixel circle built from horizontal strips of `u`-sized pixels.
@@ -256,7 +372,7 @@ function render(theme, scene) {
   const volley = Math.min(yesterdayCount, 8);
 
   // combat choreography: the first standing columns take the assault.
-  // Each combat group (goblin + target brick + fragments + kill arrow)
+  // Each combat group (monster + target brick + fragments + kill arrow)
   // shares one 14s timeline via a common animation-delay.
   const colH = weeks.map((w) => w.filter((d) => d.level > 0).length);
 
@@ -496,7 +612,7 @@ function render(theme, scene) {
   // monsters — one at a time, drawn behind the wall so they never
   // overlap standing bricks
   monsters.forEach((m, w) => {
-    const hopG = `<g class="hop" style="animation-delay:${(w * 0.13).toFixed(2)}s">${goblinSprite(P)}</g>`;
+    const hopG = `<g class="hop" style="animation-delay:${(w * 0.13).toFixed(2)}s">${monsterSprite(MONSTER, theme)}</g>`;
     body += `<g class="mo${w}">
       <g transform="translate(-30 ${GROUND - 18})">
         <g class="ml${w}">${hopG}</g></g></g>`;
@@ -596,12 +712,13 @@ function render(theme, scene) {
         <g class="kar${w}">
           ${ARROW_SPRITE(P)}
         </g></g></g></g>`;
+    const [mBody, mDark] = MONSTER.tint[theme];
     const cxB = m.stopX + 11, cyB = GROUND - 9;
     const parts = [[-16, -18], [-2, -22], [14, -16], [-20, -6], [18, -8], [-12, 0], [10, -2], [4, -12], [-6, -14], [8, -20]];
     parts.forEach((p, j) => {
       const sz = j % 4 === 0 ? 6 : 4;
       body += `<g transform="translate(${cxB} ${cyB})"><g class="db${w}" style="--px:${p[0]}px;--py:${p[1]}px">
-        <rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" fill="${j % 3 === 1 ? P.enemyDark : P.enemy}"/></g></g>`;
+        <rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" fill="${j % 3 === 1 ? mDark : mBody}"/></g></g>`;
     });
   });
 
@@ -826,4 +943,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { render };
+module.exports = { render, MONSTERS, MONSTER, monsterSprite, fetchCalendar };
