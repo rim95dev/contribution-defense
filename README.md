@@ -114,7 +114,7 @@ Balance constants at the top of `scripts/battle.js`:
 | `HP_LOSS` | 10 | HP lost per zero-commit day |
 | `REPAIR_CAP` | 5 | Max HP repaired per day |
 | `REPLAY_DAYS` | 56 | Days of history replayed on first install |
-| `THEMES` | GitHub palette | Full light/dark color set |
+| `THEMES` | GitHub palette | Scenery colors; the attacker's come from its `tint` |
 | `MONSTER_ID` | `"goblin"` | Fallback monster when the `monster` input is unset |
 | `MONSTERS` | 5 designs | The catalog `MONSTER_ID` picks from |
 
@@ -137,12 +137,15 @@ script directly, set `DEFENSE_MONSTER` or edit the default in
 DEFENSE_MONSTER=crab node scripts/battle.js
 ```
 
-A name that is not in the catalog fails loudly at startup rather than
-rendering something unexpected.
+The camp on the far left flies the same colors, so swapping the monster
+swaps its whole faction — tent, banner and missiles included. The campfire
+stays fire-colored and the castle keeps its own flag. A name that is not in
+the catalog fails loudly at startup rather than rendering something
+unexpected.
 
 | | Name | Color | |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/goblin-dark.svg"><img alt="goblin" src="examples/monsters/goblin-light.svg" height="54"></picture> | `goblin` | Rust | The original. Same color as the camp it marches out of |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/goblin-dark.svg"><img alt="goblin" src="examples/monsters/goblin-light.svg" height="54"></picture> | `goblin` | Rust | The original |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/slime-dark.svg"><img alt="slime" src="examples/monsters/slime-light.svg" height="54"></picture> | `slime` | Teal | Round and soft; sits closest to the green of the wall |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/crawler-dark.svg"><img alt="crawler" src="examples/monsters/crawler-light.svg" height="54"></picture> | `crawler` | Amber | Six legs, so the walk reads clearly even at this size |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/ghost-dark.svg"><img alt="ghost" src="examples/monsters/ghost-light.svg" height="54"></picture> | `ghost` | Mist | Tattered hem, never quite touching the ground |
@@ -176,8 +179,8 @@ entry, with nothing else to touch:
 ```
 
 Grids must be 11 columns by 9 rows; they are drawn at scale 2, so a monster
-occupies 22x18 on screen. The death burst reuses the monster's own `tint`, so
-colors never have to be set twice. Avoid greens — the wall is green, and a
+occupies 22x18 on screen. `tint` is the faction's whole palette — the camp
+and the death burst read from it too, so colors are never set twice. Avoid greens — the wall is green, and a
 green monster vanishes into it the moment it starts swinging.
 
 Environment variables:

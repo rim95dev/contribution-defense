@@ -181,7 +181,6 @@ const THEMES = {
     emptyOpacity: 0.55,
     dirt: "#e9e1d1", dirtLine: "#d7ccb7",
     stone: "#a49e94", stoneDark: "#7d776d", stoneLite: "#bfb9af",
-    enemy: "#d85a30", enemyDark: "#993c1d", enemyEye: "#3c1508",
     arrow: "#57606a", flag: "#d85a30",
     hpOn: "#e24b4a", hpOff: "#d0d7de",
     cloud: "#dde3ea", sun: "#f6c744",
@@ -193,7 +192,6 @@ const THEMES = {
     emptyOpacity: 0.5,
     dirt: "#161b22", dirtLine: "#30363d",
     stone: "#545d68", stoneDark: "#343b44", stoneLite: "#6e7681",
-    enemy: "#e8683c", enemyDark: "#8f3a1c", enemyEye: "#1c0f08",
     arrow: "#8b949e", flag: "#e8683c",
     hpOn: "#f85149", hpOff: "#30363d",
     moon: "#e6edf3", star: "#e6edf3",
@@ -362,6 +360,9 @@ const KEEP_W = 80, KEEP_X = W - 8 - KEEP_W;
 
 function render(theme, scene) {
   const P = THEMES[theme];
+  // The camp flies the attacker's colors, so swapping the monster brings its
+  // whole faction along. Fire stays fire, and the castle keeps its own flag.
+  const [foe, foeDark, foeEye] = MONSTER.tint[theme];
   const { weeks, yesterdayCount, state, seed } = scene;
   const R = rng(seed + theme);
 
@@ -595,18 +596,18 @@ function render(theme, scene) {
 
   // enemy camp at the far left
   body += `<g>
-    <g fill="${P.enemyDark}">
+    <g fill="${foeDark}">
       <rect x="30" y="${GROUND - 20}" width="8" height="4"/>
       <rect x="26" y="${GROUND - 16}" width="16" height="4"/>
       <rect x="22" y="${GROUND - 12}" width="24" height="4"/>
       <rect x="18" y="${GROUND - 8}" width="32" height="8"/></g>
-    <rect x="30" y="${GROUND - 8}" width="8" height="8" fill="${P.enemyEye}"/>
+    <rect x="30" y="${GROUND - 8}" width="8" height="8" fill="${foeEye}"/>
     <rect x="54" y="${GROUND - 32}" width="4" height="32" fill="${P.stoneDark}"/>
-    <g fill="${P.enemy}">
+    <g fill="${foe}">
       <rect x="58" y="${GROUND - 32}" width="12" height="4"/>
       <rect x="58" y="${GROUND - 28}" width="8" height="4"/>
       <rect x="58" y="${GROUND - 24}" width="12" height="4"/></g>
-    <rect x="72" y="${GROUND - 4}" width="12" height="4" fill="${P.enemyDark}"/>
+    <rect x="72" y="${GROUND - 4}" width="12" height="4" fill="${foeDark}"/>
     <g class="f1" fill="${P.flameA}"><rect x="74" y="${GROUND - 12}" width="8" height="8"/><rect x="76" y="${GROUND - 16}" width="4" height="4"/></g>
     <g class="f2" fill="${P.flameB}"><rect x="74" y="${GROUND - 8}" width="8" height="4"/><rect x="76" y="${GROUND - 16}" width="4" height="12"/></g>
   </g>`;
@@ -714,13 +715,12 @@ function render(theme, scene) {
         <g class="kar${w}">
           ${ARROW_SPRITE(P)}
         </g></g></g></g>`;
-    const [mBody, mDark] = MONSTER.tint[theme];
     const cxB = m.stopX + 11, cyB = GROUND - 9;
     const parts = [[-16, -18], [-2, -22], [14, -16], [-20, -6], [18, -8], [-12, 0], [10, -2], [4, -12], [-6, -14], [8, -20]];
     parts.forEach((p, j) => {
       const sz = j % 4 === 0 ? 6 : 4;
       body += `<g transform="translate(${cxB} ${cyB})"><g class="db${w}" style="--px:${p[0]}px;--py:${p[1]}px">
-        <rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" fill="${j % 3 === 1 ? mDark : mBody}"/></g></g>`;
+        <rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" fill="${j % 3 === 1 ? foeDark : foe}"/></g></g>`;
     });
   });
 
@@ -728,7 +728,7 @@ function render(theme, scene) {
   missiles.forEach((ms, k) => {
     body += `<g transform="translate(${ms.fromX} ${ms.fromY})"><g class="msx${k}"><g class="msy${k}">
       <g class="msr${k}" style="transform-box:fill-box;transform-origin:center">
-        <rect x="-3" y="-3" width="6" height="6" fill="${P.enemyEye}"/>
+        <rect x="-3" y="-3" width="6" height="6" fill="${foeEye}"/>
         <rect x="-1" y="-6" width="2" height="3" fill="${P.flameB}"/></g></g></g></g>`;
   });
   explosions.forEach((e, k) => {
