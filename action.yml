@@ -14,6 +14,10 @@ inputs:
   user:
     description: "GitHub login to render (defaults to the repository owner)"
     required: false
+  monster:
+    description: "Which monster attacks: goblin, slime, crawler, ghost or crab"
+    required: false
+    default: "goblin"
   output_dir:
     description: "Directory where defense-light.svg and defense-dark.svg are written"
     required: false

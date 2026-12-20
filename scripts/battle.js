@@ -306,13 +306,15 @@ const MONSTERS = [
 ];
 
 // Pick the one that attacks. Every wave is this monster; the rest of
-// MONSTERS is just a catalog of designs to switch between.
-const MONSTER_ID = "goblin";
+// MONSTERS is just a catalog of designs to switch between. Installs of the
+// action choose with the `monster` input instead of editing this line.
+const MONSTER_ID =
+  process.env.INPUT_MONSTER || process.env.DEFENSE_MONSTER || "goblin";
 
 const MONSTER = MONSTERS.find((m) => m.id === MONSTER_ID);
 if (!MONSTER) {
   throw new Error(
-    `MONSTER_ID "${MONSTER_ID}" is not in MONSTERS (have: ${MONSTERS.map((m) => m.id).join(", ")})`
+    `unknown monster "${MONSTER_ID}" — pick one of: ${MONSTERS.map((m) => m.id).join(", ")}`
   );
 }
 

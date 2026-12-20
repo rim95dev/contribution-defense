@@ -101,6 +101,7 @@ Prefer zero dependencies? Copy [`scripts/battle.js`](scripts/battle.js) into you
 |---|---|---|
 | `github_token` | `${{ github.token }}` | Token used to read the contribution calendar |
 | `user` | repository owner | GitHub login to render |
+| `monster` | `goblin` | Which monster attacks: `goblin`, `slime`, `crawler`, `ghost` or `crab` |
 | `output_dir` | `dist` | Where `defense-light.svg` / `defense-dark.svg` are written |
 | `state_file` | `state.json` | Path of the persistent battle-state file |
 
@@ -114,29 +115,32 @@ Balance constants at the top of `scripts/battle.js`:
 | `REPAIR_CAP` | 5 | Max HP repaired per day |
 | `REPLAY_DAYS` | 56 | Days of history replayed on first install |
 | `THEMES` | GitHub palette | Full light/dark color set |
-| `MONSTER_ID` | `"goblin"` | Which monster attacks |
+| `MONSTER_ID` | `"goblin"` | Fallback monster when the `monster` input is unset |
 | `MONSTERS` | 5 designs | The catalog `MONSTER_ID` picks from |
 
 ### The monster
 
-One monster attacks, every wave, all year. Pick which one by editing a single
-line in `scripts/battle.js`:
+One monster attacks, every wave, all year. On a profile, pick which one with
+the `monster` input:
 
-```js
-const MONSTER_ID = "goblin";   // goblin | slime | crawler | ghost | crab
+```yaml
+      - uses: rim95dev/contribution-defense@v1
+        with:
+          monster: crab
 ```
 
-Then re-render:
+The next nightly run picks it up; nothing else has to change. Running the
+script directly, set `DEFENSE_MONSTER` or edit the default in
+`scripts/battle.js`:
 
 ```sh
-node scripts/examples.js      # refreshes the showcase images
+DEFENSE_MONSTER=crab node scripts/battle.js
 ```
 
-On a profile the nightly workflow picks the change up on its next run, so
-nothing else has to happen. An `id` that is not in the catalog fails loudly
-at startup rather than rendering something unexpected.
+A name that is not in the catalog fails loudly at startup rather than
+rendering something unexpected.
 
-| | `MONSTER_ID` | Color | |
+| | Name | Color | |
 |---|---|---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/goblin-dark.svg"><img alt="goblin" src="examples/monsters/goblin-light.svg" height="54"></picture> | `goblin` | Rust | The original. Same color as the camp it marches out of |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="examples/monsters/slime-dark.svg"><img alt="slime" src="examples/monsters/slime-light.svg" height="54"></picture> | `slime` | Teal | Round and soft; sits closest to the green of the wall |
