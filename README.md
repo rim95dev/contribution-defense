@@ -57,7 +57,7 @@ All 53 weeks stand six to seven bricks tall. Three waves come and all three die 
   <img alt="current example" src="examples/current-light.svg" width="100%">
 </picture>
 
-A snapshot of [@rim95dev](https://github.com/rim95dev) as of 2026-12-20: 294 contributions. A stub of wall at the far left, then twenty-one weeks of bare field, then a solid run across the back half of the year. Same three waves, same three arrows as above — they just have far less to chew through. This image does not update; the live version is on [my profile](https://github.com/rim95dev), where the real arrow count and HP apply.
+A snapshot of [@rim95dev](https://github.com/rim95dev) as of 2026-12-23: 297 contributions. A stub of wall at the far left, then twenty-one weeks of bare field, then a solid run across the back half of the year. Same three waves, same three arrows as above — they just have far less to chew through. This image does not update; the live version is on [my profile](https://github.com/rim95dev), where the real arrow count and HP apply.
 
 ### Barely any wall — 7 commits in a year
 

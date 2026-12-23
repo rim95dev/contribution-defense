@@ -724,12 +724,12 @@ function render(theme, scene) {
     });
   });
 
-  // missiles in flight and their explosions
+  // missiles in flight and their explosions. A shell is a single dot in the
+  // faction's body color, the same in both themes.
   missiles.forEach((ms, k) => {
     body += `<g transform="translate(${ms.fromX} ${ms.fromY})"><g class="msx${k}"><g class="msy${k}">
       <g class="msr${k}" style="transform-box:fill-box;transform-origin:center">
-        <rect x="-3" y="-3" width="6" height="6" fill="${foeEye}"/>
-        <rect x="-1" y="-6" width="2" height="3" fill="${P.flameB}"/></g></g></g></g>`;
+        <rect x="-2" y="-2" width="4" height="4" fill="${foe}"/></g></g></g></g>`;
   });
   explosions.forEach((e, k) => {
     const sc = e.big ? 1.6 : 1;
